@@ -10,5 +10,124 @@
       "test",
       "package"
     ]
-  }
+  },
+  "edge_cases": [
+    {
+      "name": "parallel branches and terminal slack",
+      "input": {
+        "stages": [
+          {
+            "id": "merge",
+            "seconds": 1,
+            "after": [
+              "slow",
+              "fast"
+            ]
+          },
+          {
+            "id": "fast",
+            "seconds": 2,
+            "after": []
+          },
+          {
+            "id": "slow",
+            "seconds": 4,
+            "after": []
+          },
+          {
+            "id": "side",
+            "seconds": 1,
+            "after": []
+          }
+        ]
+      },
+      "expected": {
+        "durationSeconds": 5,
+        "criticalPath": [
+          "slow",
+          "merge"
+        ],
+        "scheduleFlexibility": [
+          {
+            "id": "slow",
+            "latestStart": 0,
+            "latestFinish": 4,
+            "slackSeconds": 0
+          },
+          {
+            "id": "fast",
+            "latestStart": 2,
+            "latestFinish": 4,
+            "slackSeconds": 2
+          },
+          {
+            "id": "merge",
+            "latestStart": 4,
+            "latestFinish": 5,
+            "slackSeconds": 0
+          },
+          {
+            "id": "side",
+            "latestStart": 4,
+            "latestFinish": 5,
+            "slackSeconds": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "cycle",
+      "input": {
+        "stages": [
+          {
+            "id": "a",
+            "seconds": 1,
+            "after": [
+              "b"
+            ]
+          },
+          {
+            "id": "b",
+            "seconds": 1,
+            "after": [
+              "a"
+            ]
+          }
+        ]
+      },
+      "error": "Cyclic dependency"
+    },
+    {
+      "name": "unknown dependency",
+      "input": {
+        "stages": [
+          {
+            "id": "a",
+            "seconds": 1,
+            "after": [
+              "b"
+            ]
+          }
+        ]
+      },
+      "error": "missing dependency"
+    },
+    {
+      "name": "invalid dependency shape",
+      "input": {
+        "stages": [
+          {
+            "id": "a",
+            "seconds": 1,
+            "after": [
+              [
+                "b"
+              ]
+            ]
+          }
+        ]
+      },
+      "error": "array of stage IDs"
+    }
+  ]
 }
